@@ -447,14 +447,16 @@ const ManageStudents = () => {
                 </div>
 
                 <div className="flex justify-center space-x-3">
-                  <button onClick={cancelDelete} className="px-4 py-2 font-medium">Cancel</button>
-                  <button onClick={confirmDelete} className="px-4 py-2 font-medium">Delete</button>
+                  <button onClick={cancelDelete} className="btn-secondary">Cancel</button>
+                  <button onClick={confirmDelete} className="btn-danger">Delete</button>
                 </div>
 
               </div>
             </div>
           )
         }
+
+        {isCreateStudentModalOpen && <AddStudent />}
 
       </div>
 
