@@ -95,7 +95,7 @@ export const deleteTeacher = createAsyncThunk(
   "deleteTeacher", 
   async(id , thunkAPI) => {
     try {
-      const res = await axiosInstance.delete(`/admin/delete-teacher/${id}`, data);
+      const res = await axiosInstance.delete(`/admin/delete-teacher/${id}`);
       toast.success(res.data.message || "Teacher deleted successfully")
       return id;
     } catch (error) {
