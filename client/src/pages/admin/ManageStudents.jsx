@@ -42,9 +42,7 @@ const ManageStudents = () => {
 
   }, [users, projects])
 
-  useEffect(() => {
-    dispatch(getAllUsers());
-  }, []);
+
 
   const departments = useMemo(() => {
     const set = new Set(

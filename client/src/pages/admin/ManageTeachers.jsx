@@ -29,9 +29,7 @@ const ManageTeachers = () => {
 return (users || []).filter(u => u.role?.toLowerCase() === "teacher");
    }, [users])
  
-   useEffect(() => {
-     dispatch(getAllUsers());
-   }, [teachers]);
+ 
  
    const departments = useMemo(() => {
      const set = new Set(

@@ -143,7 +143,7 @@ const adminSlice = createSlice({
     .addCase(updateTeacher.fulfilled , (state, action) => {
       if(state.users){
         state.users = state.users.map((u) =>
-        u.id === action.payload._id ? { ...u, ...action.payload } : u
+        u._id === action.payload._id ? { ...u, ...action.payload } : u
         );
       }
     })
