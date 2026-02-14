@@ -2,12 +2,14 @@ import { asyncHandler } from "../middlewares/asyncHandler.js"
 import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js"
 import * as projectService from "../services/projectServices.js"
+import * as requestServices from "../services/requestServices.js"
+import * as notificationService from "../services/notificationServices.js"
 
 export const getStudentProject = asyncHandler(async (req , res , next) => {
     const studentId = req.user._id;
 
     const  project  = await projectService.getProjectByStudent(studentId)
-
+      
     if(!project){
         return res.status(200).json({
             success: true,
@@ -15,6 +17,7 @@ export const getStudentProject = asyncHandler(async (req , res , next) => {
             message: "No project found for this student"
         })
     }
+    console.log(project)
     res.status(200).json({
         success: true,
         data: {project}
@@ -25,7 +28,8 @@ export const getStudentProject = asyncHandler(async (req , res , next) => {
 export const submitProposal = asyncHandler(async (req,res,next) => {
     const {title, description} = req.body;
     const studentId = req.user._id;
-
+    console.log(title, studentId)
+     
     const existingProject = await projectService.getProjectByStudent(studentId);
 
     if(existingProject && existingProject.status !== "rejected"){
@@ -71,4 +75,85 @@ export const uploadFiles = asyncHandler(async (req,res,next) => {
         message: "File uploaded successfully",
         data: {project: updatedProject}
     })
+})
+
+export const getAvailableSupervisors = asyncHandler(async (req,res,next) => {
+    const supervisors = await User.find({role: "Teacher"})
+    .select("name email department experties")
+    .lean();
+
+    res.status(200).json({
+        success: true,
+        data: { supervisors },
+        message: "Available supervisors fetched successfully"
+    })
+   }
+)
+
+export const getSupervisor = asyncHandler(async (req,res,next) => {
+    const studentId = req.user._id;
+    const student = await User.findById(studentId).populate(
+        "supervisor",
+        "name email department experties"
+    )
+
+    if(!student.supervisor){
+        return res.status(200).json({
+            success: true,
+            data: {supervisor: null},
+            message: "No supervisor assigned yet"
+        })
+    }
+
+    res.status(200).json({
+        success: true,
+        data: { supervisor: student.supervisor }
+    })
+
+})
+
+export const requestSupervisor = asyncHandler(async(req,res,next) => {
+    const {teacherId,message} = req.body;
+    const studentId = req.user._id;
+
+    const student = await User.findById(studentId);
+    if(student.supervisor){
+        return next(new ErrorHandler("You already have a supervisor assigned.", 400))
+    }
+    
+    const supervisor = await User.findById(teacherId);
+    if(!supervisor || supervisor.role !== "Teacher"){
+        return next(new ErrorHandler("Invalid supervisor selected." , 400))
+    }
+
+    if(supervisor.maxStudents === supervisor.assignedStudents.length){
+        return next(
+            new ErrorHandler(
+                "Selected supervisor has reached maximun student capacity.",
+                400
+            )
+        )
+    }
+
+const requestData = {
+    student: studentId,
+    supervisor: teacherId,
+    message
+} 
+
+const request = await requestServices.createRequest(requestData);
+
+await notificationService.notifyUser(
+    teacherId,
+    `${student.name} has request ${supervisor.name} to be their supervisor`,
+    "request",
+    "/teacher/requests",
+    "medium"
+)
+
+res.status(201).json({
+  success: true,
+  data: {request},
+  message: "Supervisor request submitted successfully"   
+})
 })

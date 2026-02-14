@@ -8,7 +8,7 @@ export const getProjectByStudent = async (studentId) => {
 
 export const createProject = async(projectData) => {
     const project = new Project(projectData);
-    await Project.save();
+    await project.save();
     return project
 }
 
