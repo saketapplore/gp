@@ -1,5 +1,5 @@
 import express from "express";
-import { getAvailableSupervisors, requestSupervisor ,getStudentProject, submitProposal, uploadFiles, getSupervisor } from "../controller/studentController.js"
+import { getAvailableSupervisors, requestSupervisor ,getStudentProject, submitProposal, uploadFiles, getSupervisor, getFeedback, getDashboardStats, downloadFile } from "../controller/studentController.js"
 import multer from "multer"
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js"
 import { handleUploadError , upload } from "../middlewares/upload.js"
@@ -46,5 +46,25 @@ router.post("/request-supervisor",
     requestSupervisor
 );
 
+router.get(
+  "/feedback/:projectId",
+  isAuthenticated,
+  isAuthorized("Student"),
+  getFeedback
+)
+
+router.get(
+  "/fetch-dashboard-stats",
+  isAuthenticated,
+  isAuthorized("Student"),
+  getDashboardStats
+)
+
+router.get(
+  "/download/:projectId/:fileId",
+  isAuthenticated,
+  isAuthorized("Student"),
+  downloadFile
+)
 
 export default router;
