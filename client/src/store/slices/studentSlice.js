@@ -21,7 +21,6 @@ export const fetchProject = createAsyncThunk(
   async(_, thunkAPI) => {
     try {
       const res = await axiosInstance.get("/student/project");
-      console.log(res)
       return res.data.data?.project;
     } catch (error) {
       toast.error(error.response.data.message || "Failed to fetch project");
@@ -116,6 +115,23 @@ export const getFeedback = createAsyncThunk(
   }
 )
 
+export const downloadFile = createAsyncThunk(
+  "downloadFile",
+  async ({projectId , fileId} , thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(
+        `/student/download/${projectId}/${fileId}`,
+        {
+          responseType: "blob",
+        }
+      )
+      return { blob: res.data, projectId, fileId }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to download file")
+      return thunkAPI.rejectWithValue(error.response?.data?.message)
+    }
+  }
+)
 
 const studentSlice = createSlice({
   name: "student",
@@ -133,6 +149,7 @@ const studentSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(submitProjectProposal.fulfilled, (state,action) => {
       state.project = action.payload?.project || action.payload;
+       
     });
     builder.addCase(fetchProject.fulfilled, (state,action) => {
       state.project = action.payload?.project || action.payload || null;

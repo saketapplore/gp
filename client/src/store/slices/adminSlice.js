@@ -49,7 +49,7 @@ export const deleteStudent = createAsyncThunk(
 
 export const getAllUsers = createAsyncThunk(
   "getAllUsers", 
-  async(id , thunkAPI) => {
+  async(_, thunkAPI) => {
     try {
       const res = await axiosInstance.get(`/admin/users`);
       return res.data.data.users;
@@ -106,6 +106,23 @@ export const deleteTeacher = createAsyncThunk(
     }
 })
 
+export const getAllProjects = createAsyncThunk(
+  "getAllProjects", 
+  async(_ , thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(`/admin/projects`);
+      console.log(res.data.data);
+      
+      return res.data.data;
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Failed to fetch Projects"
+      )
+      return thunkAPI.rejectWithValue(error.response?.data?.message);
+    }
+})
+
+
 const adminSlice = createSlice({
   name: "admin",
   initialState: {
@@ -150,6 +167,9 @@ const adminSlice = createSlice({
     .addCase(deleteTeacher.fulfilled , (state, action) => {
       if (state.users)
        state.users = state.users.filter((u) => u._id !== action.payload)
+    })
+    .addCase(getAllProjects.fulfilled, (state,action) =>{
+      state.projects = action.payload.projects;
     })
   },
 });

@@ -1,7 +1,7 @@
 import { act, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
-import { fetchProject, uploadFiles } from "../../store/slices/studentSlice.js"
+import { downloadFile, fetchProject, uploadFiles } from "../../store/slices/studentSlice.js"
 import { Archive, File, FileText, FileCode, FilePlus } from "lucide-react"
 
 const UploadFiles = () => {
@@ -56,6 +56,24 @@ const UploadFiles = () => {
     return <Icon className={`w-8 h-8 ${color}`} />
   }
 
+  const handleDownloadFile = async (file) => {
+    if (!file?.projectId || !file.fileId) return;
+
+    const res = await dispatch(
+      downloadFile({projectId: file.projectId, fileId: file.fileId})
+    )
+
+   if (res.meta.requestStatus !== "fulfilled") return;
+
+   const url = URL.createObjectURL(res.payload.blob);
+
+   const a = Object.assign(document.createElement("a"), {
+    href: url,
+    download: file.name || "download"
+   });
+   a.click();
+   URL.revokeObjectURL(url)
+  }
 
   return <>
 
@@ -246,7 +264,8 @@ const UploadFiles = () => {
                    <div className="flex items-center
                    space-x-2">
                     <button className="btn-outline
-                    btn-small">Download</button>
+                    btn-small
+                   " onClick={() => handleDownloadFile(file)} >Download</button>
                    </div>
 
                   </div>

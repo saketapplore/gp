@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
 import {
   fetchAllSupervisors,
   fetchProject,
@@ -15,15 +16,15 @@ const SupervisorPage = () => {
   const { project, supervisors, supervisor } = useSelector(
     (state) => state.student
   )
-
+  console.log("no project", project)
   const [showRequestModal, setShowRequestModal] = useState(false);
   const [requestMessage, setRequestMessage] = useState("");
   const [selectedSupervisor, setSelectedSupervisor] = useState(null)
 
   useEffect(() => {
     dispatch(fetchProject());
-    dispatch(getSupervisor()),
-      dispatch(fetchAllSupervisors())
+    dispatch(getSupervisor());
+    dispatch(fetchAllSupervisors())
   }, [dispatch])
 
   const hasSupervisor = useMemo(
@@ -311,14 +312,14 @@ const SupervisorPage = () => {
                     }} className="btn-outline">
                       Cancel
                     </button>
-                    <button 
-                    onClick={submitRequest}
-                    className="btn-primary"
-                    disabled={!requestMessage.trim()}
+                    <button
+                      onClick={submitRequest}
+                      className="btn-primary"
+                      disabled={!requestMessage.trim()}
                     >
                       Send Request
                     </button>
-                  </div>  
+                  </div>
                 </div>
               </div>
             </div>

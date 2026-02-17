@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import AddStudent from "../../components/modal/AddStudent";
-import { createStudent, deleteStudent, getAllUsers, updateStudent } from "../../store/slices/adminSlice.js"
+import { createStudent, deleteStudent, getAllProjects, getAllUsers, updateStudent } from "../../store/slices/adminSlice.js"
 import { AlertTriangle, CheckCircle, Plus, TriangleAlert, Users } from "lucide-react"
 import { toggleStudentModal } from "../../store/slices/popupSlice.js"
 import { X } from "lucide-react";
 
 const ManageStudents = () => {
   const { users, projects } = useSelector((state => state.admin));
+  console.log(projects)
   const { isCreateStudentModalOpen } = useSelector((state => state.popup));
   const [showModal, setShowModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
@@ -24,14 +25,20 @@ const ManageStudents = () => {
 
   const dispatch = useDispatch();
 
+  useEffect(() => {
+    dispatch(getAllUsers());
+    dispatch(getAllProjects());
+  }, [dispatch]);
+
   const students = useMemo(() => {
     const studentUsers = (users || [])
       .filter(u => u.role?.toLowerCase() === "student");
 
     return studentUsers.map(student => {
       const studentProject = (projects || []).find(
-        p => p.student?._id === student._id
+        (p) => (p.student?._id || p.student) === student._id
       )
+
       return {
         ...student,
         projectTitle: studentProject?.title || null,
@@ -77,7 +84,7 @@ const ManageStudents = () => {
 
     if (editingStudent) {
       dispatch(updateStudent({ id: editingStudent._id, data: formData }));
-    } 
+    }
     handleCloseModal();
   }
 
@@ -423,16 +430,16 @@ const ManageStudents = () => {
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center
             z-50">
               <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4 shadow-xl">
-                 <div className="flex items-center mb-4"> 
-                   <div className="flex-shrink-0 w-10 h-10 mx-auto flex items-center justify-center
+                <div className="flex items-center mb-4">
+                  <div className="flex-shrink-0 w-10 h-10 mx-auto flex items-center justify-center
                    rounded-full bg-red-100">
-                      <AlertTriangle className="w-6 h-6 text-red-600" />
-                    </div>
-                 </div>
+                    <AlertTriangle className="w-6 h-6 text-red-600" />
+                  </div>
+                </div>
 
                 <div className="text-center">
                   <h3 className="text-lg font-medium text-slate-900 mb-2">Delete Student</h3>
-                  <p className="text-sm text-slate-500 mb-4">Are you sure you want to delete{" "}<span>{studentToDelete.name}? This action cannot be undone.</span> </p>        
+                  <p className="text-sm text-slate-500 mb-4">Are you sure you want to delete{" "}<span>{studentToDelete.name}? This action cannot be undone.</span> </p>
                 </div>
 
                 <div className="flex justify-center space-x-3">

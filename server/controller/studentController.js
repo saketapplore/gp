@@ -6,12 +6,12 @@ import * as requestServices from "../services/requestServices.js"
 import * as notificationService from "../services/notificationServices.js"
 import { Project } from "../models/project.js";
 import { Notification } from "../models/notification.js";
+import * as fileServices from "../services/fileServices.js"
 
 export const getStudentProject = asyncHandler(async (req, res, next) => {
     const studentId = req.user._id;
-
+    console.log(studentId)
     const project = await projectService.getProjectByStudent(studentId)
-
     if (!project) {
         return res.status(200).json({
             success: true,
@@ -19,7 +19,6 @@ export const getStudentProject = asyncHandler(async (req, res, next) => {
             message: "No project found for this student"
         })
     }
-    console.log(project)
     res.status(200).json({
         success: true,
         data: { project }
@@ -37,6 +36,10 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
     if (existingProject && existingProject.status !== "rejected") {
         return next(new ErrorHandler("You already have an active project. You can only submit a new proposal if the previous one was rejected.", 400)
         )
+    }
+
+    if(existingProject.status === "rejected"){
+        await Project.findByIdAndDelete(existingProject._id)
     }
 
     const projectData = {
@@ -237,6 +240,6 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
         return next(new ErrorHandler("File not found", 404))
     }
 
-    streamDownload(file.fileUrl, res , file.OriginalName)
+    fileServices.streamDownload(file.fileUrl, res , file.originalName)
 
 })
