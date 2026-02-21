@@ -38,7 +38,7 @@ export const submitProposal = asyncHandler(async (req, res, next) => {
         )
     }
 
-    if(existingProject.status === "rejected"){
+    if(existingProject && existingProject.status === "rejected"){
         await Project.findByIdAndDelete(existingProject._id)
     }
 
@@ -63,7 +63,7 @@ export const uploadFiles = asyncHandler(async (req, res, next) => {
     const studentId = req.user._id;
     const project = await projectService.getProjectById(projectId);
 
-    if (!project || project.student.toString() !== studentId.toString())
+    if (!project || project.student._id.toString() !== studentId.toString())
         return next(new ErrorHandler("Not authorized to upload files to this project.", 403))
 
     if (!req.files || req.files.length === 0) {
@@ -230,7 +230,8 @@ export const downloadFile = asyncHandler(async (req, res, next) => {
 
     const project = await projectService.getProjectById(projectId);
     if(!project) return next(new ErrorHandler("Project not found", 400));
-    if(project.student.toString() !== studentId.toString()){
+    const projectStudentId = project.student._id ? project.student._id.toString() : project.student.toString();
+    if(projectStudentId !== studentId.toString()){
       return next(
         new ErrorHandler("Not authorized to download file", 403)
       )  

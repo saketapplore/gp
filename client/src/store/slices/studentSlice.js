@@ -61,6 +61,7 @@ export const requestSupervisor = createAsyncThunk(
     try {
       const res = await axiosInstance.post("/student/request-supervisor" , data);
       thunkAPI.dispatch(getSupervisor())
+      toast.success(res.data.message)
       return res.data.data?.request;
     } catch (error) {
       toast.error(error.response.data.message || "Failed to request supervisor");
@@ -153,6 +154,7 @@ const studentSlice = createSlice({
     });
     builder.addCase(fetchProject.fulfilled, (state,action) => {
       state.project = action.payload?.project || action.payload || null;
+      state.files = action.payload?.files || []
     });
     builder.addCase(getSupervisor.fulfilled, (state,action) => {
       state.supervisor = action.payload?.supervisor || action.payload || null;

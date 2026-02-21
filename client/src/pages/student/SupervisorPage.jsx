@@ -66,10 +66,19 @@ const SupervisorPage = () => {
       requestMessage?.trim() ||
       `${authUser.name || "Student"} has been ${selectedSupervisor.name
       } to be their supervisor. `
-    const res = dispatch(
+     dispatch(
       requestSupervisor({ teacherId: selectedSupervisor._id, message })
-    )
+    ).then(res => {
+      if(res.type === "student/requestSupervisor/fulfilled"){
+        setShowRequestModal(false)
+      }
+    })
   }
+
+  const handleOpenRequest = (sup) => {
+  setSelectedSupervisor(sup);
+  setShowRequestModal(true);
+};
 
   return <>
 

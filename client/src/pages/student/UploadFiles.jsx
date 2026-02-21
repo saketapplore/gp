@@ -56,26 +56,57 @@ const UploadFiles = () => {
     return <Icon className={`w-8 h-8 ${color}`} />
   }
 
+  // const handleDownloadFile = async (file) => {
+  //   const res = await dispatch(
+  //     downloadFile({projectId: project._id, file: file._id})
+  //   ).then(res => {
+  //      const {blob} = res.payload;
+  //     const url = window.URL.createObjectURL(new Blob([blob]));
+  //     const link = document.createElement("a");
+  //     link.href = url;
+  //     link.setAttribute("download", file.name || "download");
+  //     download.body.appendChild(link);
+  //     link.click();
+  //     link.parentNode.removeChild(link);
+  //     window.URL.revokeObjectURL(url);
+  //   })
+  // }
+
+
   const handleDownloadFile = async (file) => {
-    if (!file?.projectId || !file.fileId) return;
-
+  try {
     const res = await dispatch(
-      downloadFile({projectId: file.projectId, fileId: file.fileId})
-    )
+      downloadFile({
+        projectId: project._id,
+        fileId: file._id,   // make sure key matches backend
+      })
+    );
 
-   if (res.meta.requestStatus !== "fulfilled") return;
+    const blob = res.payload?.blob;
 
-   const url = URL.createObjectURL(res.payload.blob);
+    if (!blob) {
+      console.error("No blob received");
+      return;
+    }
 
-   const a = Object.assign(document.createElement("a"), {
-    href: url,
-    download: file.name || "download"
-   });
-   a.click();
-   URL.revokeObjectURL(url)
+    const url = window.URL.createObjectURL(new Blob([blob]));
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", file.name || "download");
+
+    document.body.appendChild(link);  // ✅ FIXED
+    link.click();
+
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+
+  } catch (error) {
+    console.error("Download failed:", error);
   }
+};
 
-  return <>
+return <>
 
     <div className="space-y-6">
       <div className="card">
