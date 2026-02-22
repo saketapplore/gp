@@ -20,3 +20,18 @@ export const notifyUser = async(
         priority 
     })
 }
+
+export const markAsRead = async(notificationId, userId) => {
+    return await Notification.findOneAndUpdate(
+    {_id: notificationId, user: userId},
+    { isRead: true},
+    { new: true}
+)
+}
+
+export const markAllAsRead = async(userId) => {
+    return await Notification.updateMany(
+    {_user: userId, isRead: false},
+    { isRead: true}
+)
+}
