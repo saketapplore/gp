@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { markAsRead, getNotifications, deleteNotification, markAllAsRead } from "../../store/slices/notificationSlice.js";
-import { AlertCircle, BadgeCheck, Calendar, CheckCircle2, ChevronDown, Clock, MessageCircle, Settings, User } from 'lucide-react'
+import { AlertCircle, BadgeCheck, Bell, BellOff, Calendar, CheckCircle2, ChevronDown, Clock, MessageCircle, Settings, User } from 'lucide-react'
 
 const NotificationsPage = () => {
 
@@ -205,24 +205,71 @@ const NotificationsPage = () => {
                         <h3 className={`font-medium ${!notification.isRead ? "text-slate-900" : "text-slate-700"}`}>{notification.title} {!notification.isRead && (<span className="ml-2 w-2 h-2 bg-blue-50 rounded-full inline-block"></span>)}</h3>
 
                         <div className="flex items-center space-x-2">
-                            <span className="text-sm text-slate-500">
-                                {formatDate(notification.createdAt)}
-                            </span>
-                            <span className="">
+                          <span className="text-sm text-slate-500">
+                            {formatDate(notification.createdAt)}
+                          </span>
+                          <span className={`badge capitalize ${notification.priority === "high"
+                              ? "badge-rejected"
+                              : notification.priority === "medium"
+                                ? "badge-pending"
+                                : "badge-approved"
+                            }`}>
+                            {notification.priority}
+                          </span>
+                        </div>
 
-                            </span>
-                         </div> 
+                      </div>
+
+                      <p className="text-slate-600 text-sm leading-relaxed mb-3">{notification.message}</p>
+                      <div className="flex items-center justify-between">
+                        <span className={`badge captitalize
+                             ${notification.type === "feedback"
+                            ? "bg-blue-100 text-blue-800"
+                            : notification.type === "deadline" ? "bg-red-100 text-red-800" :
+                              notification.type === "approval" ? "bg-green-100 text-green-800" :
+                                notification.type === "meeting" ? "bg-purple-100 text-purple-800" : "bg-gray-100 text-gray-800"
+                          }`}>{notification.type}</span>
+
+                        <div className="flex items-center space-x-2">
+                          {
+                            !notification.isRead && (
+                              <button className="text-sm text-blue-600 hover:text-blue-500"
+                                onClick={() =>
+                                  markAsReadHandler(notification._id)
+                                }
+                              >
+                                Mark as Read
+                              </button>
+                            )
+                          }
+                          <button className="text-sm text-red-600 hover:text-red-500"
+                            onClick={() =>
+                              deleteNotificationHandler(notification._id)
+                            }>
+                            Delete
+                          </button>
+                        </div>
 
                       </div>
                     </div>
-
                   </div>
-
                 </div>
               )
             })
           }
         </div>
+
+        {
+          notifications.length === 0 && (
+            <div className="text-center py-8">
+
+                <div className="flex items-center justify-center mb-3 text-slate-600">
+                <BellOff className="w-12 h-12"/>
+                </div>
+                <p className="text-slate-500">No Notifications yet</p>
+            </div>
+          )
+        }
 
       </div>
     </div>
