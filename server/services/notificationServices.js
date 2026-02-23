@@ -35,3 +35,11 @@ export const markAllAsRead = async(userId) => {
     { isRead: true}
 )
 }
+
+export const deleteNotification = async(userId , notificationId) => {
+    return await Notification.findOneAndDelete({
+     _id: notificationId,
+     user: userId
+    }
+)
+}

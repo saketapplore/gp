@@ -87,8 +87,12 @@ export const deleteNotification = asyncHandler(async (req,res,next) => {
 
     const notification = await notificationServices.deleteNotification(id , userId);
 
+    if (!notification){
+      return next(new ErrorHandler("Notification not found", 400));
+    }
+
     res.status(200).json({
         success: true,
-        message: "All notifications marked as read"
+        message: "Notification deleted successfully"
     })
 })
