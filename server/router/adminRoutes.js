@@ -1,5 +1,5 @@
 import express from "express";
-import { createStudent, createTeacher, deleteStudent, deleteTeacher, getAllProjects,  getAllUsers, updateStudent, updateTeacher } from "../controller/adminController.js"
+import { createStudent, createTeacher, deleteStudent, deleteTeacher, getAllProjects,  getAllUsers, getDashboardStats, updateStudent, updateTeacher } from "../controller/adminController.js"
 import multer from "multer"
 import {isAuthenticated, isAuthorized} from "../middlewares/authMiddleware.js"
 
@@ -59,5 +59,11 @@ isAuthorized("Admin"),
 getAllProjects
 );
 
+router.get(
+"/fetch-dashboard-stats", 
+isAuthenticated,
+isAuthorized("Admin"),
+getDashboardStats
+);
 
 export default router;

@@ -212,11 +212,20 @@ export const getFeedback = asyncHandler(async (req,res,next) => {
 
     const project = await projectService.getProjectById(projectId);
 
-    if(!project || project.student.toString() !== studentId.toString()){
+    if(!project || project.student._id.toString() !== studentId.toString()){
         return next(new ErrorHandler("Not authorized to view feedback for this project", 400));
     }
 
     const sortedFeedback = project.feedback.sort((a , b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map((f) => ({
+        _id: f._id,
+        title: f.title,
+        message: f.message,
+        type: f.type,
+        createdAt: f.createdAt,
+        supervisorName: f.supervisorId?.name,
+        supervisorEmail: f.supervisorId?.email
+    }))
 
     res.status(200).json({
         success: true,

@@ -6,6 +6,8 @@ import { errorMiddleware } from "./middlewares/error.js"
 import authRouter from "./router/userRoutes.js"
 import adminRouter from "./router/adminRoutes.js"
 import studentRouter from "./router/studentRoutes.js"
+import projectRouter from "./router/projectRoutes.js"
+import deadlineRouter from "./router/deadlineRoutes.js"
 import notificationRouter from "./router/notificationRoutes.js"
 import { fileURLToPath } from "url"
 import path from "path"
@@ -19,7 +21,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 
 app.use(cors({
-    origin: [process.env.FRONTEND_URL, "http://localhost:5173", "http://localhost:5174"],
+    origin: [process.env.FRONTEND_URL, "http://localhost:5173", "http://localhost:5174" , "http://localhost:5175"],
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true,
 }))
@@ -38,6 +40,9 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/student", studentRouter);
 app.use("/api/v1/notification", notificationRouter);
+app.use("/api/v1/project", projectRouter );
+app.use("/api/v1/project", projectRouter );
+app.use("/api/v1/deadline", deadlineRouter );
 
 app.use(errorMiddleware)
 

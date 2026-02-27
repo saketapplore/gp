@@ -1,5 +1,28 @@
 import mongoose from 'mongoose';
 
+const feedbackSchema = new mongoose.Schema(
+        {
+            fileType: {
+                type: String,
+                required: true
+            }, 
+            fileUrl: {
+                type: String,
+                required: true
+            },
+            originalName: {
+                type: String,
+                required: true
+            },
+            uploadedAt: {
+                type: Date,
+                default: Date.now
+            }
+        },{
+            timestamps: true
+        }
+)
+
 const projectSchema = new mongoose.Schema({
     student: {
         type: mongoose.Schema.Types.ObjectId,
@@ -29,24 +52,7 @@ const projectSchema = new mongoose.Schema({
         enum: ['pending', 'approved', 'rejected', 'completed']
     },
     files: [
-        {
-            fileType: {
-                type: String,
-                required: true
-            }, 
-            fileUrl: {
-                type: String,
-                required: true
-            },
-            originalName: {
-                type: String,
-                required: true
-            },
-            uploadedAt: {
-                type: Date,
-                default: Date.now
-            }
-        }
+       feedbackSchema
     ],
     feedback: [
         {
