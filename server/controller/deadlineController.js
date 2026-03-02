@@ -31,8 +31,7 @@ export const createDeadline = asyncHandler (async (req,res,next) => {
  const deadline = await Deadline.create(deadlineData);
 
  await deadline.populate([
-    {path: "createdBy" , select: "name email"},
-    {path: "project", select:"title student" }
+    {path: "createdBy" , select: "name email"}
  ])
 
  if(project){

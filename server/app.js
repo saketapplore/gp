@@ -8,6 +8,7 @@ import adminRouter from "./router/adminRoutes.js"
 import studentRouter from "./router/studentRoutes.js"
 import projectRouter from "./router/projectRoutes.js"
 import deadlineRouter from "./router/deadlineRoutes.js"
+import teacherRouter from "./router/teacherRoutes.js"
 import notificationRouter from "./router/notificationRoutes.js"
 import { fileURLToPath } from "url"
 import path from "path"
@@ -43,6 +44,7 @@ app.use("/api/v1/notification", notificationRouter);
 app.use("/api/v1/project", projectRouter );
 app.use("/api/v1/project", projectRouter );
 app.use("/api/v1/deadline", deadlineRouter );
+app.use("/api/v1/teacher", teacherRouter );
 
 app.use(errorMiddleware)
 

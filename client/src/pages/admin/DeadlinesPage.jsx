@@ -157,17 +157,10 @@ const DeadlinesPage = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-3 py-4">{row.title}</td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {row.supervisor !== "-" ? (<span className="inline-flex items-center px-2.5 py-0.5
-                            rounded-full text-xs font-medium bg-green-100 text-green-800">{row.supervisor}</span>) :
-                          (<span className="inline-flex items-center px-2.5 py-0.5
-                            rounded-full text-xs font-medium bg-gray-100 text-gray-800">Not Assigned</span>)
-                        }
-                      </td>
+
                       <td className="px-6 py-4">{row.title}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        {row.supervisor !== "- " ? (<span className="inline-flex items-center px-2.5 py-0.5
+                        {row.supervisor !== "-" ? (<span className="inline-flex items-center px-2.5 py-0.5
                              rounded-full text-xs bg-green-100 text-green-800">
                           {row.supervisor}
                         </span>) : (
@@ -251,7 +244,7 @@ const DeadlinesPage = () => {
                           >
                             <div className="text-sm font-medium text-slate-800 truncate">{p.title}</div>
                             <div className="text-xs text-slate-500 truncate">{p.student?.name || "-"}
-                              {p.supervisor?.name || "-"} {p.supervisor?.name || "-"}
+                              {p.supervisor?.name || "-"} 
                             </div>
                               
                           </button>
@@ -296,19 +289,16 @@ const DeadlinesPage = () => {
                       </div>
                       <div>
                         <div className="text-xs text-slate-500">Supervisor</div>
-                        <div className="text-sm font-medium text-slate-800">{selectedProject.supervisor.name || "Unknown"}</div>
+                        <div className="text-sm font-medium text-slate-800">{selectedProject?.supervisor?.name || "Unknown"}</div>
                       </div>
                       <div className="md:col-span-2">
                         <div className="text-xs text-slate-500">Student</div>
                         <div className="text-sm font-medium text-slate-800">
                           {
                             selectedProject.student?.name || "-"
-                          }
+                          } -
                           {
                             selectedProject.student?.email || "-"
-                          }
-                          {
-                            selectedProject.student?.department || "-"
                           }
                         </div>
                       </div>
