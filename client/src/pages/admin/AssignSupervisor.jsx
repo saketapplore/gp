@@ -3,7 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import {
   getAllUsers,
-  assignSupervisor
+  assignSupervisor,
+  getAllProjects
 } from "../../store/slices/adminSlice.js"
 import { AlertTriangle, CheckCircle, Users } from 'lucide-react'
 
@@ -18,11 +19,9 @@ const AssignSupervisor = () => {
   const { users, projects } = useSelector((state) => state.admin);
 
   useEffect(() => {
-    if (!users || users.length === 0) {
-      dispatch(getAllUsers())
-    }
-  }, [dispatch, users])
-
+    dispatch(getAllUsers());
+    dispatch(getAllProjects());
+  }, [dispatch]);
 
   const teachers = useMemo(() => {
     const teacherUsers = (users || []).filter(
@@ -39,7 +38,7 @@ const AssignSupervisor = () => {
   }, [users]);
 
   const studentProjects = useMemo(() => {
-    return (projects || []).filter(p => !p.student?._id).map(p => ({
+    return (projects || []).filter(p => p.student?._id).map(p => ({
       projectId: p._id,
       title: p.title,
       status: p.status,
@@ -63,8 +62,9 @@ const AssignSupervisor = () => {
         .includes(searchTerm.toLowerCase()) ||
       (row.title || "").toLowerCase().includes(searchTerm.toLowerCase());
 
-    const status = row.supervisorId !== "Unknown" ? "assigned" : "unassigned";
+    const status = row.supervisorId ? "assigned" : "unassigned";
     const matchesFilter = filterStatus === "all" || status === filterStatus;
+
     return matchesSearch && matchesFilter;
   })
 
@@ -191,8 +191,8 @@ const AssignSupervisor = () => {
               onChange={(e) => setfilterStatus(e.target.value)}
             >
               <option value="all">All Students</option>
-              <option value="all">Assigned</option>
-              <option value="all">Unassigned</option>
+              <option value="assigned">Assigned</option>
+              <option value="unassigned">Unassigned</option>
 
             </select>
           </div>
@@ -235,7 +235,7 @@ const AssignSupervisor = () => {
                           {row.studentName}
                         </div>
                         <div className="text-sm text-slate-500">
-                          {row.studentName}
+                          {row.studentEmail}
                         </div>
                       </div>
                     </td>
@@ -278,7 +278,7 @@ const AssignSupervisor = () => {
                         className="input-field w-full"
                         value={selectedSupervisor[row.projectId] || ""}
                         disabled={
-                          !row.supervisor ||
+                          row.supervisor ||
                           row.status === "rejected" ||
                           !row.isApproved
                         }
@@ -306,7 +306,7 @@ const AssignSupervisor = () => {
                         }
                         disabled={
                           pendingFor === row.projectId ||
-                          !row.supervisor ||
+                          row.supervisor ||
                           row.status === "rejected" ||
                           !row.isApproved ||
                           !selectedSupervisor[row.projectId]

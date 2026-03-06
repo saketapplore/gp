@@ -1,9 +1,272 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { MessageSquare, CheckCircle, X } from "lucide-react";
+import { MessageSquare, CheckCircle, X, Loader } from "lucide-react";
+import { addFeedback, getAssignedStudents, markComplete } from "../../store/slices/teacherSlice.js"
 
 const AssignedStudents = () => {
-  return <></>;
+  const [sortBy, setSortBy] = useState("name");
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [showCompleteModal, setShowCompleteModal] = useState(false);
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [feedbackData, setFeedbackData] = useState({
+    title: "",
+    message: "",
+    type: "general"
+  })
+  const { assignedStudents, loading, error } = useSelector(state => state.teacher)
+
+  const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(getAssignedStudents())
+  }, [dispatch])
+
+
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case "completed":
+        return "bg-green-100 text-green-700 border border-green-300"
+        break;
+      case "approved":
+        return "bg-blue-100 text-blue-700 border border-blue-300"
+        break;
+      default:
+        return "bg-yellow-100 text-yellow-700 border border-yellow-300"
+    }
+  }
+
+  const getStatusText = (status) => {
+    if (status === "completed") return "Completed";
+    if (status === "approved") return "Approved";
+    return "Pending"
+  }
+
+  const handleFeedback = (student) => {
+    setSelectedStudent(student);
+    setFeedbackData({ title: "", message: "", type: "general" });
+    setShowFeedbackModal(true);
+  }
+
+  const handleMarkComplete = (student) => {
+    setSelectedStudent(student);
+    setShowCompleteModal(true);
+  }
+
+  const closeModal = () => {
+    setShowFeedbackModal(false);
+    setShowCompleteModal(false);
+    setFeedbackData({ title: "", message: "", type: "general" });
+  }
+
+  const submitFeedback = () => {
+    if (
+      selectedStudent?.project?._id &&
+      feedbackData.title &&
+      feedbackData.message
+    ) {
+      dispatch(
+        addFeedback({
+          projectId: selectedStudent.project._id,
+          Payload: feedbackData
+        })
+      );
+      closeModal()
+    }
+  }
+
+  const confirmMarkComplete = () => {
+    if (selectedStudent?.project?._id) {
+      dispatch(markComplete(selectedStudent?.project?._id));
+      closeModal()
+    }
+  }
+
+  const sortedStudents = [...(assignedStudents || [])].sort((a, b) => {
+    switch (sortBy) {
+      case "name":
+        return a.name.localeCompare(b.name);
+        break;
+      case "lastActivity":
+        return new Date(b.project?.updatedAt) - new Date(a.project.updatedAt);
+        break;
+
+      default:
+        return 0;
+
+    }
+  })
+
+  const stats = [
+    {
+      label: "Total Students",
+      value: sortedStudents.length,
+      bg: "bg-blue-50",
+      text: "text-blue-700",
+      sub: "text-blue-600",
+    },
+    {
+      label: "Projects Completed",
+      value: sortedStudents.filter(
+        (s) => s.project?.status === "completed"
+      ).length,
+      bg: "bg-green-50",
+      text: "text-green-700",
+      sub: "text-green-600",
+    },
+    {
+      label: "In Progress",
+      value: sortedStudents.filter(
+        (s) => s.project?.status === "in_progress"
+      ).length,
+      bg: "bg-yellow-50",
+      text: "text-yellow-700",
+      sub: "text-yellow-600",
+    },
+    {
+      label: "Total Projects",
+      value: sortedStudents.length,
+      bg: "bg-purple-50",
+      text: "text-purple-700",
+      sub: "text-purple-600",
+    },
+  ];
+
+  if (loading) {
+    return (
+      <Loader className="animate-spin w-16 h- 16" />
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-10 text-red-600 font-medium">
+        Error loading students
+      </div>
+    )
+  }
+
+  return <>
+
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="card">
+        <div className="card-header">
+          <h1 className="card-title">Assigned students</h1>
+          <p className="card-subtitle">
+            Manage your assigned students and their projecs
+          </p>
+        </div>
+
+
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {
+            stats.map(item => {
+              return (
+                <div key={item.label} className={`${item.bg} p-4 rounded-lg`}>
+                  <p className={`text-sm ${item.sub}`}>{item.label}</p>
+                  <p className={`text-2xl ${item.text} font-bold`}>{item.value}</p>
+                </div>
+              )
+            })
+          }
+        </div>
+      </div>
+
+      {/* Students Grid */}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {
+          sortedStudents.map(student => (
+            <div key={student._id}
+              className="card hover:shadow-lg transition-all duration-300">
+
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                    <span className="text-blue-600 font-bold">
+                      {student.name
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("") || "S"}
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-slate-800">{student.name}</h3>
+                    <h3 className="text-sm text-slate-600">{student.email}</h3>
+                  </div>
+                </div>
+
+                {/* STATUS BADGE */}
+
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusBadge(
+                    student.project?.status
+                  )}`}
+                >
+                  {getStatusText(student.project?.status)}
+                </span>
+
+              </div>
+
+              <div className="mb-5">
+                <h4 className="font-medium text-slate-700 mb-1">
+                  {student.project.title || "No project title"}
+                </h4>
+                <p className="text-xs text-slate-500">
+                  Last Update:{" "} 
+                  {new Date(
+                    student.project?.updatedAt || new Date()
+                  ).toLocaleString()}</p>
+              </div>
+
+              {/* Actions */}
+
+              <div className="flex gap-3">
+
+                <button
+                 onClick={() => handleFeedback(student)}
+                 className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white
+                 text-sm rounded-lg hover:bg-blue-700 transition">
+                    <MessageSquare className="w-4 h-4"/> Feedback
+                </button>
+
+                 <button
+                 onClick={() => handleMarkComplete(student)}
+                 disabled={student.project?.status === "completed"}
+                 className={`flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white
+                  text-sm rounded-lg transition ${
+                    student?.project?.status === "complete"
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-green-700"
+                  }`}
+                 >
+                   <CheckCircle className="w-4 h-4" /> Mark Complete
+                 </button>
+              </div>
+
+            </div>
+          ))
+        }
+
+       {
+        sortedStudents.length === 0 && (
+          <div className="card text-center py-10 text-slate-600">
+            No assigned students found
+          </div>
+        )
+       }
+
+      </div>
+
+      {/* FEEDBACK MODAL */}
+
+      {
+        showFeedbackModal  && selectedStudent 
+      }
+
+    </div>
+
+  </>;
 };
 
 export default AssignedStudents;

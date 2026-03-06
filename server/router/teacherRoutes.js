@@ -1,7 +1,7 @@
 import express from "express";
-import { acceptRequest, getRequests, getTeacherDashboardStats, rejectRequest } from "../controller/teacherController.js"
+import { acceptRequest, getAssignedStudents, getRequests, getTeacherDashboardStats, markComplete, rejectRequest } from "../controller/teacherController.js"
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js"
-
+import { addFeedback } from "../controller/teacherController.js";
 
 const router = express.Router();
 
@@ -33,6 +33,27 @@ router.put(
   isAuthenticated,
   isAuthorized("Teacher"),
   rejectRequest
+)
+
+router.post(
+  "/feedback/:projectId",
+  isAuthenticated,
+  isAuthorized("Teacher"),
+  addFeedback
+)
+
+router.post(
+  "/mark-complete/:projectId",
+  isAuthenticated,
+  isAuthorized("Teacher"),
+  markComplete
+)
+
+router.get(
+  "/assigned-students",
+  isAuthenticated,
+  isAuthorized("Teacher"),
+  getAssignedStudents
 )
 
 export default router;
