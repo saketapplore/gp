@@ -213,7 +213,7 @@ const AssignedStudents = () => {
                   {student.project.title || "No project title"}
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Last Update:{" "} 
+                  Last Update:{" "}
                   {new Date(
                     student.project?.updatedAt || new Date()
                   ).toLocaleString()}</p>
@@ -224,44 +224,177 @@ const AssignedStudents = () => {
               <div className="flex gap-3">
 
                 <button
-                 onClick={() => handleFeedback(student)}
-                 className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white
+                  onClick={() => handleFeedback(student)}
+                  className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white
                  text-sm rounded-lg hover:bg-blue-700 transition">
-                    <MessageSquare className="w-4 h-4"/> Feedback
+                  <MessageSquare className="w-4 h-4" /> Feedback
                 </button>
 
-                 <button
-                 onClick={() => handleMarkComplete(student)}
-                 disabled={student.project?.status === "completed"}
-                 className={`flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white
-                  text-sm rounded-lg transition ${
-                    student?.project?.status === "complete"
-                    ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-green-700"
-                  }`}
-                 >
-                   <CheckCircle className="w-4 h-4" /> Mark Complete
-                 </button>
+                <button
+                  onClick={() => handleMarkComplete(student)}
+                  disabled={student.project?.status === "completed"}
+                  className={`flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white
+                  text-sm rounded-lg transition ${student?.project?.status === "complete"
+                      ? "opacity-50 cursor-not-allowed"
+                      : "hover:bg-green-700"
+                    }`}
+                >
+                  <CheckCircle className="w-4 h-4" /> Mark Complete
+                </button>
               </div>
 
             </div>
           ))
         }
 
-       {
-        sortedStudents.length === 0 && (
-          <div className="card text-center py-10 text-slate-600">
-            No assigned students found
-          </div>
-        )
-       }
+        {
+          sortedStudents.length === 0 && (
+            <div className="card text-center py-10 text-slate-600">
+              No assigned students found
+            </div>
+          )
+        }
 
       </div>
 
       {/* FEEDBACK MODAL */}
 
       {
-        showFeedbackModal  && selectedStudent 
+        showFeedbackModal && selectedStudent && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50
+          "
+            onClick={closeModal}
+          >
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md transform scale-100 transition-all"
+              onClick={(e) => e.stopPropagation()}
+            >
+
+              <div className="p-6 ">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-xl font-bold text-slate-800">
+                    Provide Feedback
+                  </h2>
+                  <button
+                    onClick={closeModal}
+                    className="text-slate-400 hover:text-slate-600">
+                    <X />
+                  </button>
+                </div>
+
+                {/* Project Info */}
+                <div className="bg-slate-50 rounded-lg p-4 mb-6">
+                  <div className="space-y-2 text-sm">
+                    <div>
+                      <span className="font-medium text-slate-600">Project:</span>
+                      <span className="ml-2 text-slate-800">{selectedStudent.project?.title || "No title"}</span>
+                    </div>
+
+                    <div>
+                      <span className="font-medium text-slate-600">Student:</span>
+                      <span className="ml-2 text-slate-800">{selectedStudent.name}</span>
+                    </div>
+
+                    {
+                      selectedStudent.project?.deadline && (
+                        <div>
+                          <span className="font-medium text-slate-600">
+                            Deadline:
+                          </span>
+                          <span className="ml-2 text-slate-800">
+                            {
+                              new Date(
+                                selectedStudent.project?.deadline
+                              ).toLocaleDateString()}
+                          </span>
+                        </div>
+                      )
+                    }
+
+                    <div>
+                      <span className="font-medium text-slate-600">Last Updated:</span>
+                      <span className="ml-2 text-slate-800">
+                        {
+                          new Date(
+                            selectedStudent.project?.updatedAt || new Date()
+                          ).toLocaleDateString()
+                        }
+                      </span>
+                    </div>
+
+                  </div>
+
+                  {/* Feedback Form */}
+
+                  <div className="space-y-4">
+                    <div className="mt-5">
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Feedback Title
+                      </label>
+                      <input
+                        type="text"
+                        value={feedbackData.title}
+                        onChange={(e) =>
+                          setFeedbackData({
+                            ...feedbackData,
+                            title: e.target.value
+                          })
+                        }
+                        className="w-full px-3 py-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Enter feedback title"
+                      />
+                    </div>
+
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Feedback Type
+                      </label>
+
+                      <select
+                        value={feedbackData.type}
+                        onChange={(e) =>
+                          setFeedbackData({
+                            ...feedbackData,
+                            type: e.target.value
+                          })
+                        }
+                        className="w-full px-3 py-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      >
+                        <option value="general">General</option>
+                        <option value="positive">Positive</option>
+                        <option value="negative">Negative</option>
+                      </select>
+
+
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">
+                        Feedback Message
+                      </label>
+                      <textarea value={feedbackData.message}
+                        onChange={(e) =>
+                          setFeedbackData({
+                            ...feedbackData,
+                            title: e.target.value
+                          })
+                        }
+                        rows={4}
+                        className="w-full resize-none px-3 py-2 border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Enter your feedback message..."
+                        />
+                      
+                    </div>
+
+                  </div>
+
+                 
+
+                </div>
+              </div>
+            </div>
+          </div>
+        )
       }
 
     </div>
