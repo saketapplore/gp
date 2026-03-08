@@ -16,7 +16,9 @@ import { toast } from "react-toastify";
 import { getAllProjects, getDashboardStats } from "../../store/slices/adminSlice.js";
 import { getNotifications } from "../../store/slices/notificationSlice.js"
 import { downloadProjectFile } from "../../store/slices/projectSlice.js";
+import { toggleTeacherModal, toggleStudentModal } from "../../store/slices/popupSlice.js";
 import { AlertCircle, AlertTriangle, Box, FileTextIcon, Folder, PlusIcon, User, X } from "lucide-react";
+
 
 const AdminDashboard = () => {
 
@@ -25,11 +27,9 @@ const AdminDashboard = () => {
   );
 
   const { stats, projects } = useSelector((state) => state.admin);
-  // const {  } = useSelector((state) => state.project);
-  const { notifications } = useSelector((state) => state.notification.list)
-  // console.log("proje",projects);
-  // console.log(stats)
-  // console.log("not",notifications)
+  
+  const  notifications  = useSelector((state) => state.notification.list)
+  
   const dispatch = useDispatch();
 
   const [isReportsModalOpen, setIsReportsModalOpen] = useState(false);
@@ -336,11 +336,13 @@ const AdminDashboard = () => {
                       <div className="flex-1"> 
                         <p className="font-medium text-slate-800">{n.message}</p>
                         <div> 
-                          <span className={`px-2 py-0.5 rounded text-sm font-medium ${(getBadgeClasses("type"), String(n.type))}`}>
-                            Type: {n.type}
+                          <span className={`px-2 py-0.5 rounded text-sm font-medium ${(getBadgeClasses("type", n.type))} capitalize`}>
+                             {n.type}
                           </span>
-                          <span className={`px-2 py-0.5 rounded text-sm font-medium`}>
-                               Priority: {n.priority}
+                          <span className={`px-2 py-0.5 rounded text-sm font-medium capitalize ${getBulletColor(
+                        n.type,
+                         n.priority)}`}>
+                                {n.priority}
                           </span> 
                         </div>
                       </div>

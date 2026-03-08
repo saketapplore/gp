@@ -176,7 +176,7 @@ export const getDashboardStats = asyncHandler(async (req, res, next) => {
         student: studentId,
         deadline: { $gte: now },
     })
-        .select("title description")
+        .select("title description deadline")
         .sort({ deadline: -1 })
         .limit(3)
         .lean();

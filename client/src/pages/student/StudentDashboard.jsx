@@ -19,6 +19,7 @@ const StudentDashboard = () => {
   const project = dashboardStats?.project || {};
   const supervisorName = dashboardStats?.supervisorName || "N/A";
   const upcomingDeadlines = dashboardStats?.upcomingDeadlines || [];
+  // console.log("up",upcomingDeadlines)
   const topNotifications = dashboardStats?.topNotifications || [];
   const feedbackList = dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
   // console.log(feedbackList);
@@ -258,7 +259,7 @@ const StudentDashboard = () => {
                           <p className='font-medium text-slate-800'>{d.title}</p>
                           <p className="text-sm text-slate-600">{formatDate(d.deadline)}</p>
                         </div>
-                        <div className={`badge badge-pending`}>
+                        <div className={`badge badge-pending font-bold`}>
                           upcoming
                         </div>
                       </div>
@@ -293,7 +294,7 @@ const StudentDashboard = () => {
                         bg-slate-50 rounded-lg border
                         border-slate-100"> 
                           <p className='font-medium text-slate-800'>{n.message}</p>
-                          <p classNam="text-xs
+                          <p className="text-xs
                           text-slate-500 mt-1">{formatDate(n.createdAt)}</p>
                         </div>
                       )

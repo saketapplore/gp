@@ -95,6 +95,7 @@ export const fetchDashboardStats = createAsyncThunk(
   async(_ , thunkAPI) => {
     try {
       const res = await axiosInstance.get("/student/fetch-dashboard-stats");
+      // console.log(res.data.data || res.data)
       return res.data.data || res.data;
     } catch (error) {
       toast.error(error.response.data.message || "Failed to fetch srudent dashboard stats." )
@@ -171,6 +172,7 @@ const studentSlice = createSlice({
     });
     builder.addCase(fetchDashboardStats.fulfilled, (state,action) => {
       state.dashboardStats = action.payload || [];
+      console.log(state.dashboardStats)
     });
   },
 });

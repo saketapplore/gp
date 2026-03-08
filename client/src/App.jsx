@@ -31,12 +31,13 @@ import ManageTeachers from "./pages/admin/ManageTeachers";
 import AssignSupervisor from "./pages/admin/AssignSupervisor";
 import DeadlinesPage from "./pages/admin/DeadlinesPage";
 import ProjectsPage from "./pages/admin/ProjectsPage";
-import NotFound from "./pages/admin/NotFound";
+import NotFound from "./pages/NotFound";
 import { useDispatch, useSelector } from "react-redux";
 // import  ToastContainer  from "react-toastify";
 import { Loader } from "lucide-react";
 import { getUser } from "./store/slices/authSlice";
 import { getAllProjects, getAllUsers } from "./store/slices/adminSlice";
+import { fetchDashboardStats } from "./store/slices/studentSlice.js";
 
 const App = () => {
 
