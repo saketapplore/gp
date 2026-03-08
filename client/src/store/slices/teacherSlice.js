@@ -70,37 +70,78 @@ export const markComplete = createAsyncThunk(
   async (projectId, thunkAPI) => {
     try {
       const res = await axiosInstance.post(
-        `/teacher/mark-complete/${requestId}`
+        `/teacher/mark-complete/${projectId}`
       );
       toast.success(res.data.message || "Marked completed")
       return {projectId};
     } catch (error) {
       toast.error(error.response.data.message || "Failed to mark complete")
-      // console.log(error.response.data.message)
+      console.log(error.response.data.message)
       return thunkAPI.rejectWithValue(error.response.data.message)
     }
   }
 )
 
-export const addFeedback = createAsyncThunk(
-  "addFeedback" , 
-  async ({projectId, payload}, thunkAPI) => {
+export const downloadTeacherFile = createAsyncThunk(
+  "downloadTeacherFile",
+  async ({projectId , fileId} , thunkAPI) => {
     try {
-      const res = await axiosInstance.post(
-        `/teacher/feedback/${requestId}` ,
-        payload
-      );
-      toast.success(res.data.message || "Feedback posted")
-      return {
-        projectId, 
-        feedback: res.data.data?.feedback || res.data.data || res.data
-       };
+      const res = await axiosInstance.get(
+        `/teacher/download/${projectId}/${fileId}`,
+        {
+          responseType: "blob",
+        }
+      )
+      return { blob: res.data, projectId, fileId }
     } catch (error) {
-      toast.error(error.response.data.message || "Failed to post feedback")
-      return thunkAPI.rejectWithValue(error.response.data.message)
+      toast.error(error.response?.data?.message || "Failed to download file")
+      return thunkAPI.rejectWithValue(error.response?.data?.message)
     }
   }
 )
+
+export const getFiles = createAsyncThunk(
+  "getTeacherFiles",
+  async (_ , thunkAPI) => {
+    try {
+      const res = await axiosInstance.get(
+        `/teacher/files`,
+      )
+      return res.data?.data?.files || res.data.data
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to fetch teacher files")
+      return thunkAPI.rejectWithValue(error.response?.data?.message)
+    }
+  }
+)
+
+export const addFeedback = createAsyncThunk(
+  "addFeedback",
+  async ({ projectId, payload }, thunkAPI) => {
+    try {
+      const res = await axiosInstance.post(
+        `/teacher/feedback/${projectId}`,
+        payload
+      );
+
+      console.log(res.data.message);
+
+      toast.success(res.data.message || "Feedback posted");
+
+      return {
+        projectId,
+        feedback: res.data.data?.feedback || res.data.data || res.data
+      };
+
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to post feedback");
+
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "Failed to post feedback"
+      );
+    }
+  }
+);
 
 export const getAssignedStudents = createAsyncThunk(
   "getAssignedStudents" , 
@@ -166,6 +207,9 @@ const teacherSlice = createSlice({
 });
     builder.addCase(getTeacherDashboardStats.fulfilled, (state,action) => {
       state.dashboardStats = action.payload;
+    })
+    builder.addCase(getFiles.fulfilled, (state,action) => {
+      state.files = action.payload?.files || action.payload || [];
     })
     builder.addCase(getTeacherRequests.fulfilled, (state,action) => {
       state.list = action.payload?.requests || action.payload;

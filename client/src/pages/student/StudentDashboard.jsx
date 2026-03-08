@@ -11,7 +11,7 @@ const StudentDashboard = () => {
   const { authUser } = useSelector((state) => state.auth);
 
   const { dashboardStats } = useSelector((state) => state.student);
-
+  // console.log(dashboardStats)
   useEffect(() => {
     dispatch(fetchDashboardStats())
   }, [dispatch])
@@ -20,7 +20,8 @@ const StudentDashboard = () => {
   const supervisorName = dashboardStats?.supervisorName || "N/A";
   const upcomingDeadlines = dashboardStats?.upcomingDeadlines || [];
   const topNotifications = dashboardStats?.topNotifications || [];
-  const feedbackList = dashboardStats?.feedbackList?.slice(-2).reverse() || [];
+  const feedbackList = dashboardStats?.feedbackNotifications?.slice(-2).reverse() || [];
+  // console.log(feedbackList);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "N/A";

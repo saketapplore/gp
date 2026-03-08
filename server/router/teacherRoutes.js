@@ -1,5 +1,5 @@
 import express from "express";
-import { acceptRequest, getAssignedStudents, getRequests, getTeacherDashboardStats, markComplete, rejectRequest } from "../controller/teacherController.js"
+import { acceptRequest, getFiles ,getAssignedStudents, getRequests, getTeacherDashboardStats, markComplete, rejectRequest, downloadFile } from "../controller/teacherController.js"
 import { isAuthenticated, isAuthorized } from "../middlewares/authMiddleware.js"
 import { addFeedback } from "../controller/teacherController.js";
 
@@ -54,6 +54,20 @@ router.get(
   isAuthenticated,
   isAuthorized("Teacher"),
   getAssignedStudents
+)
+
+router.get(
+  "/download/:projectId/:fileId",
+  isAuthenticated,
+  isAuthorized("Teacher"),
+  downloadFile
+)
+
+router.get(
+  "/files",
+  isAuthenticated,
+  isAuthorized("Teacher"),
+  getFiles
 )
 
 export default router;

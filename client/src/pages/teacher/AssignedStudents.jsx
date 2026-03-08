@@ -59,6 +59,9 @@ const AssignedStudents = () => {
   }
 
   const submitFeedback = () => {
+      console.log("Submitting feedback:", selectedStudent, feedbackData);
+
+
     if (
       selectedStudent?.project?._id &&
       feedbackData.title &&
@@ -67,7 +70,7 @@ const AssignedStudents = () => {
       dispatch(
         addFeedback({
           projectId: selectedStudent.project._id,
-          Payload: feedbackData
+          payload: feedbackData
         })
       );
       closeModal()
@@ -376,7 +379,7 @@ const AssignedStudents = () => {
                         onChange={(e) =>
                           setFeedbackData({
                             ...feedbackData,
-                            title: e.target.value
+                            message: e.target.value
                           })
                         }
                         rows={4}
@@ -388,7 +391,17 @@ const AssignedStudents = () => {
 
                   </div>
 
-                 
+                 <div className="flex gap-3 mt-6">
+                   <button onClick={closeModal} className="btn-danger">
+                    Cancel
+                   </button>
+                   <button 
+                   className="btn-primary"
+                   onClick={submitFeedback}
+                   disabled={!feedbackData.title || !feedbackData.message}>
+                    Submit Feedback
+                   </button>
+                 </div>
 
                 </div>
               </div>
@@ -396,6 +409,65 @@ const AssignedStudents = () => {
           </div>
         )
       }
+
+      {/* Complete Modal */}
+
+       {
+        showCompleteModal && selectedStudent && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex backdrop-blur-sm items-center justify-center z-50
+          p-4"
+            onClick={closeModal}
+          >
+            <div className="bg-white rounded-xl shadow-2xl w-full max-w-md transform scale-100 transition-all"
+              onClick={(e) => e.stopPropagation()}
+            >
+ 
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-slate-800">Mark Project as completed</h2>
+                <button 
+                onClick={closeModal}
+                className="text-slate-400 hover:text-slate-600">
+                   <X className="w-5 h-5"/> 
+                  </button>
+              </div> 
+
+              <div className="bg-slate-50 rounded-lg p-4 mb-6">
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="font-medium text-slate-600">Student</span>
+                    <span className="ml-2 text-slate-800">
+                      {selectedStudent.name}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-medium text-slate-600">Project</span>
+                    <span className="ml-2 text-slate-800">
+                      {selectedStudent.project?.title || "No title"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-slate-600 mb-6">
+                Are you sure to mark this project as completed? This action cannot
+                be undone.
+              </p>
+
+              <div className="flex gap-3">
+                <button onClick={closeModal} className="btn-danger">
+                  Cancel
+                </button>
+                <button onClick={confirmMarkComplete} className="btn-primary">
+                  Mark as Completed
+                </button>
+              </div>
+
+            </div>            
+          </div>
+          </div>
+        )
+       }
 
     </div>
 

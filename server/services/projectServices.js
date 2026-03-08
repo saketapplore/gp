@@ -59,7 +59,7 @@ export const markComplete = async (projectId) => {
     projectId,
     { status: "completed" },
     { new: true, runValidators: true}
- ).populate("Student", "name email")
+ ).populate("student", "name email")
   .populate("supervisor", "name email")
 
   if(!project){
@@ -93,4 +93,8 @@ export const addFeedback = async(
 await project.save();
 const latestFeedback = project.feedback[project.feedback.length - 1];
 return { project, latestFeedback }
+}
+
+export const getProjectBySupervisor = async(supervisorId) => {
+  return await getAllProjects({ supervisor: supervisorId })
 }

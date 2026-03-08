@@ -3,9 +3,11 @@ import ErrorHandler from "../middlewares/error.js";
 import { User } from "../models/user.js"
 import * as userServices from "../services/userService.js"
 import * as notificationService from "../services/notificationServices.js"
+import * as projectServices from "../services/projectServices.js"
 import { Project } from "../models/project.js";
 import { Notification } from "../models/notification.js";
 import { SupervisorRequest } from "../models/supervisorRequest.js"
+import * as fileServices from "../services/fileServices.js"
 import * as requestServices from "../services/requestServices.js"
 import { sendEmail } from "../services/emailService.js"
 import { generateRequestAcceptedTemplate, generateRequestRejectedTemplate } from "../utils/emailTemplate.js";
@@ -167,7 +169,7 @@ export const markComplete = asyncHandler(async (req,res,next) => {
    const teacherId = req.user._id;
    
    const project = await projectServices.getProjectById(projectId)
-
+    console.log(project)
    if (!project) return next(new ErrorHandler("Project not found", 404));
    if(project.supervisor._id.toString() !== teacherId.toString()){
       return next(new ErrorHandler("Not authorized to mark complete", 404))
@@ -231,5 +233,50 @@ export const addFeedback = asyncHandler(async (req,res,next) => {
       message: "Feedback posted successfully",
       data: {project: updatedProject, feedback: latestFeedback}
    })
+
+})
+
+export const getFiles = asyncHandler(async (req, res, next) => {
+   const teacherId = req.user._id;
+
+   const projects = await projectServices.getProjectBySupervisor(teacherId);
+
+   const allFiles = projects.flatMap((project) =>
+      (project.files || []).map((file) => ({
+         ...file.toObject(),
+         projectId: project._id,
+         projectTitle: project.title,
+         studentName: project.student?.name || "Unknown",
+         studentEmail: project.student?.email || "Unknown"
+      }))
+   );
+
+   res.status(200).json({
+      success: true,
+      message: "File fetched",
+      data: {
+         files: allFiles,
+         total: allFiles.length
+      }
+   });
+});
+
+export const downloadFile = asyncHandler(async (req, res, next) => {
+    const { projectId , fileId } = req.params;
+    const supervisorId = req.user._id;
+
+    const project = await projectServices.getProjectById(projectId);
+    if(!project) return next(new ErrorHandler("Project not found", 400));
+    if( project.supervisor._id.toString() !== supervisorId.toString()){
+      return next(
+        new ErrorHandler("Not authorized to download file", 403)
+      )
+    }
+    const file = project.files.id(fileId)
+    if(!file){
+        return next(new ErrorHandler("File not found", 404))
+    }
+
+    fileServices.streamDownload(file.fileUrl, res , file.originalName)
 
 })
