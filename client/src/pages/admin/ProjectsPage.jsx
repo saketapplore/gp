@@ -361,6 +361,28 @@ const ProjectsPage = () => {
                           >
                            View
                           </button>
+                          {
+                            project.status === "pending" && (
+                              <>
+                              <button
+                              className="btn-secondary"
+                              onClick={() => 
+                                handleStatusChange(project._id, "approved")
+                              }
+                              >
+                                Approve
+                              </button>
+                              <button
+                               className="btn-danger"
+                               onClick={() =>
+                                handleStatusChange(project._id, "rejected")
+                               }
+                              >
+                              Reject
+                              </button>
+                              </>
+                            )
+                          }
                         </div>
                       </td>
                        
@@ -371,8 +393,180 @@ const ProjectsPage = () => {
 
           </table>
         </div>
+
+        {
+          filteredProjects.length === 0 && (
+            <div className="text-center py-8 text-slate-500">
+              No projects found matching your criteria
+            </div>
+          )
+        }
+
       </div>
  
+      {/* VIEW MODAL */}
+
+      {showviewModal && currentProject && (
+         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto"> 
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold text-slate-900">
+                  Project Details
+                </h3>
+                <button
+                onClick = {() => setShowViewModal(false)}
+                className  = "text-slate-400 hover:text-slate-600"
+                >
+                  < X className="w-h h-6" />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="label">Title</label>
+                  <div className="input bg-slate-50">
+                    {currentProject?.title || "-"}
+                  </div>
+                </div>
+                <div>
+                  <label className="label">Description</label>
+                  <div className="input bg-slate-50">
+                    {currentProject?.description || "-"}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="label">Student</label>
+                    <div className="input bg-slate-50">{currentProject?.student?.name || "-"}</div>
+                  </div>
+                  <div>
+                    <label className="label">Supervisor</label>
+                    <div className="input bg-slate-50">{currentProject?.supervisor?.name || "-"}</div>
+                  </div>
+                </div>
+
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="label">Status</label>
+                    <div className="input bg-slate-50 capitalize">{currentProject?.status}</div>
+                  </div>
+                  <div>
+                    <label className="label">Deadline</label>
+                    <div className="input bg-slate-50">
+                      {currentProject?.deadline 
+                      ? new Date(currentProject?.deadline).toLocaleDateString()
+                      : "N/A"
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="label">Files</label>
+                  {(currentProject.files || [].length === 0 ? (
+                    <div className="text-slate-500 text-sm">
+                      No files uploaded
+                    </div>
+                  ) : (
+                    <ul className="list-disc list-inside text-sm text-slate-700">
+                     {
+                      currentProject.files.map((file) => (
+                        <li key={file._id || file.fileUrl}>
+                           {file._id || file.fileUrl}
+                        </li>
+                      ))
+                     }
+                    </ul>
+                  ) )}
+                </div>
+
+              </div>
+            </div>
+         </div> 
+        )}
+
+      
+           {/* VIEW MODAL */}
+
+      {isReportsOpen && (
+         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto"> 
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold text-slate-900">
+                  All Files
+                </h3>
+                <button
+                onClick = {() => setIsReportsOpen(false)}
+                className  = "text-slate-400 hover:text-slate-600"
+                >
+                  < X className="w-h h-6" />
+                </button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="label">Title</label>
+                  <div className="input bg-slate-50">
+                    {currentProject?.title || "-"}
+                  </div>
+                </div>
+                <div>
+                  <label className="label">Description</label>
+                  <div className="input bg-slate-50">
+                    {currentProject?.description || "-"}
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="label">Student</label>
+                    <div className="input bg-slate-50">{currentProject?.student?.name || "-"}</div>
+                  </div>
+                  <div>
+                    <label className="label">Supervisor</label>
+                    <div className="input bg-slate-50">{currentProject?.supervisor?.name || "-"}</div>
+                  </div>
+                </div>
+
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="label">Status</label>
+                    <div className="input bg-slate-50 capitalize">{currentProject?.status}</div>
+                  </div>
+                  <div>
+                    <label className="label">Deadline</label>
+                    <div className="input bg-slate-50">
+                      {currentProject?.deadline 
+                      ? new Date(currentProject?.deadline).toLocaleDateString()
+                      : "N/A"
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="label">Files</label>
+                  {(currentProject.files || [].length === 0 ? (
+                    <div className="text-slate-500 text-sm">
+                      No files uploaded
+                    </div>
+                  ) : (
+                    <ul className="list-disc list-inside text-sm text-slate-700">
+                     {
+                      currentProject.files.map((file) => (
+                        <li key={file._id || file.fileUrl}>
+                           {file._id || file.fileUrl}
+                        </li>
+                      ))
+                     }
+                    </ul>
+                  ) )}
+                </div>
+
+              </div>
+            </div>
+         </div> 
+        )}
+
     </div>
   </>;
 
