@@ -68,17 +68,28 @@ const NotificationsPage = () => {
   const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     const now = new Date();
-    const diffTime = Math.abs(n - date);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
+    const diffMs = now - date;
+    const diffMinutes = Math.floor(diffMs / (1000 * 60))
+    const diffHours = Math.floor(diffMs /  (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMinutes < 1) {
+      return "Just now";
+    } 
+    if (diffMinutes < 60) {
+      return `${diffMinutes} min ago`
+    } 
+    if (diffHours < 24) {
+      return `${diffHours} hrs ago`
+    } 
     if (diffDays === 1) {
-      return "yesterday";
-    } else if (diffDays < 7) {
+      return `Yesterday`
+    } 
+    if (diffDays <= 7) {
       return `${diffDays} days ago`
-    } else {
-      return date.toLocaleDateString();
-    }
-
+    } 
+    return date.toLocaleDateString();
   }
 
   const stats = [

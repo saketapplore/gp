@@ -201,7 +201,7 @@ const TeacherFiles = () => {
               className="input w-96"
               placeHolder="Search files...."
               value={searchTerm}
-              onChange={(e) => e.target.value}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
