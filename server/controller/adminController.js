@@ -23,6 +23,7 @@ res.status(201).json({
    success: true,
    message: "Student created successfully",
    data: {user}
+   
 })
 })
 
